@@ -9,6 +9,7 @@ class DetailScreen extends StatelessWidget {
   final String rating;
   final String reviews;
 
+  
   const DetailScreen({
     super.key,
     required this.title,
