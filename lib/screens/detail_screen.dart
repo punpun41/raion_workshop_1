@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/product_provider.dart';
 
 class DetailScreen extends StatelessWidget {
   final String title;
@@ -18,6 +20,11 @@ class DetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Memantau state perubahan kuantitas dari Provider
+    final provider = context.watch<ProductProvider>();
+    final currentProduct = provider.products.firstWhere((prod) => prod.title == title);
+    final qty = currentProduct.cartQuantity;
+
     return Scaffold(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,6 +94,46 @@ class DetailScreen extends StatelessWidget {
                   description,
                   style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
+                const SizedBox(height: 32),
+
+                // PANEL INTEGRASI KUANTITAS DI DETAIL SCREEN
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Jumlah Pembelian",
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                        Text(
+                          "Stok tersedia: ${currentProduct.stock}",
+                          style: const TextStyle(color: Colors.grey, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: () => context.read<ProductProvider>().decrementCart(title),
+                          icon: const Icon(Icons.remove_circle_outline, size: 32, color: Color(0xFF007E2F)),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            "$qty",
+                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => context.read<ProductProvider>().incrementCart(title),
+                          icon: const Icon(Icons.add_circle, size: 32, color: Color(0xFF007E2F)),
+                        ),
+                      ],
+                    )
+                  ],
+                )
               ],
             ),
           ),
